@@ -14,7 +14,7 @@ function Reveal({ children, className = '' }: { children: React.ReactNode; class
 function Divider() { return <div className="divider"><i /><span>✦</span><i /></div>; }
 function Section({ children, id }: { children: React.ReactNode; id?: string }) { return <section id={id} className="section"><Reveal>{children}<Divider/></Reveal></section>; }
 function HeartCanvas({ revealed, onReveal, date, time, labels }: { revealed: boolean; onReveal: () => void; date: string; time: string; labels: { saveDate: string; scratchHint: string } }) {
-  const canvas = useRef<HTMLCanvasElement>(null); const drawing = useRef(false); const last = useRef(0);
+  const canvas = useRef<HTMLCanvasElement>(null); const drawing = useRef(false); const last = useRef(0); const previous = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
     const el = canvas.current; if (!el) return; const ctx = el.getContext('2d'); if (!ctx) return;
     const w = el.width = 360, h = el.height = 330;
@@ -27,10 +27,20 @@ function HeartCanvas({ revealed, onReveal, date, time, labels }: { revealed: boo
   }, [revealed]);
   const scratch = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (revealed) return; const el = canvas.current!, ctx = el.getContext('2d')!; const b = el.getBoundingClientRect();
-    ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc((e.clientX - b.left) * el.width / b.width, (e.clientY - b.top) * el.height / b.height, 23, 0, Math.PI * 2); ctx.fill();
-    const now = performance.now(); if (now - last.current > 220) { last.current = now; const pixels = ctx.getImageData(0, 0, el.width, el.height).data; let clear = 0; for (let i = 3; i < pixels.length; i += 28) if (pixels[i] < 40) clear++; if (clear / (pixels.length / 28) > .43) onReveal(); }
+    const point = { x: (e.clientX - b.left) * el.width / b.width, y: (e.clientY - b.top) * el.height / b.height };
+    ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 48; ctx.beginPath();
+    if (previous.current) { ctx.moveTo(previous.current.x, previous.current.y); ctx.lineTo(point.x, point.y); } else { ctx.moveTo(point.x, point.y); ctx.lineTo(point.x + .01, point.y); }
+    ctx.stroke(); ctx.beginPath(); ctx.arc(point.x, point.y, 24, 0, Math.PI * 2); ctx.fill(); ctx.restore(); previous.current = point;
+    const now = performance.now();
+    if (now - last.current > 180) {
+      last.current = now;
+      const heart = new Path2D(); heart.moveTo(180, 298); heart.bezierCurveTo(145, 270, 24, 180, 30, 105); heart.bezierCurveTo(34, 30, 125, 23, 180, 94); heart.bezierCurveTo(235, 23, 326, 30, 330, 105); heart.bezierCurveTo(336, 180, 215, 270, 180, 298); heart.closePath();
+      const pixels = ctx.getImageData(0, 0, el.width, el.height).data; let inside = 0; let cleared = 0;
+      for (let y = 35; y < 300; y += 12) for (let x = 30; x < 331; x += 12) if (ctx.isPointInPath(heart, x, y)) { inside++; if (pixels[(y * el.width + x) * 4 + 3] < 64) cleared++; }
+      if (inside && cleared / inside > .34) onReveal();
+    }
   };
-  return <div className="scratch"><div className="under-heart"><span>{labels.saveDate}</span><b>{date}</b><small>{time}</small></div><canvas ref={canvas} onPointerDown={e => { drawing.current = true; e.currentTarget.setPointerCapture(e.pointerId); scratch(e); }} onPointerMove={e => { if (drawing.current) scratch(e); }} onPointerUp={() => drawing.current = false} aria-label={labels.scratchHint}/>{!revealed && <span className="scratch-hint">{labels.scratchHint}</span>}</div>;
+  return <div className={`scratch ${revealed ? 'revealed' : ''}`}><div className="under-heart"><span>{labels.saveDate}</span><b>{date}</b><small>{time}</small></div><canvas ref={canvas} onPointerDown={e => { drawing.current = true; previous.current = null; e.currentTarget.setPointerCapture(e.pointerId); scratch(e); }} onPointerMove={e => { if (drawing.current) scratch(e); }} onPointerUp={() => { drawing.current = false; previous.current = null; }} onPointerCancel={() => { drawing.current = false; previous.current = null; }} aria-label={labels.scratchHint}/>{!revealed && <span className="scratch-hint">{labels.scratchHint}</span>}</div>;
 }
 function App() {
   const [open, setOpen] = useState(false), [gateVisible, setGateVisible] = useState(true), [curtainsOpen, setCurtainsOpen] = useState(false), [revealed, setRevealed] = useState(false), [burst, setBurst] = useState(false), [slide, setSlide] = useState(0), [playing, setPlaying] = useState(false), [remaining, setRemaining] = useState({ d: 0, h: 0, m: 0, s: 0 });

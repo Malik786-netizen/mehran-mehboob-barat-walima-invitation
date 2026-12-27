@@ -75,3 +75,12 @@ footer{background:linear-gradient(180deg,transparent,#eee5d533)}
 .site[dir="rtl"] .calendar-actions{direction:rtl}
 .site[dir="rtl"] .map iframe{direction:ltr}
 .site[dir="rtl"] .music-toggle{font-family:"Noto Nastaliq Urdu",serif}
+.under-heart{gap:8px;transition:opacity .35s ease}
+.under-heart span{font:600 15px/1.2 "Cormorant Garamond",serif;letter-spacing:2.5px;text-transform:uppercase;color:#9b8051}
+.under-heart b{font:600 italic clamp(22px,5.4vw,27px)/1.2 "Cormorant Garamond",serif;letter-spacing:.1px;color:#536648}
+.under-heart small{font:500 15px/1.35 "Playfair Display",serif;letter-spacing:.35px;color:#817553}
+.scratch.revealed .under-heart span{animation:scratchTextReveal .55s .04s ease-out both}
+.scratch.revealed .under-heart b{animation:scratchTextReveal .7s .11s cubic-bezier(.2,.8,.2,1) both}
+.scratch.revealed .under-heart small{animation:scratchTextReveal .7s .2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes scratchTextReveal{from{opacity:0;filter:blur(5px);transform:translateY(7px)}to{opacity:1;filter:blur(0);transform:translateY(0)}}
+.site[dir="rtl"] .under-heart span,.site[dir="rtl"] .under-heart b,.site[dir="rtl"] .under-heart small{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif;letter-spacing:0;line-height:1.9}
