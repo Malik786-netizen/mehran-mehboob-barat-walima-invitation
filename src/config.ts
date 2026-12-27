@@ -36,7 +36,7 @@ export const invitation = {
     { title: 'Softly gathered', kind: 'table', image: publicAsset('moment-table.png') },
     { title: 'A promise to keep', kind: 'garden', image: publicAsset('moment-rings.png') },
   ],
-  musicUrl: '', // Replace with a locally hosted or licensed instrumental audio URL.
+  musicUrl: publicAsset('wedding-instrumental.wav'),
   language: 'en',
   labels: {
     weddingOf: 'THE WEDDING OF', tapToOpen: 'Tap to open',
