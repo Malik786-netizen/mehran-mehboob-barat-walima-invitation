@@ -1,3 +1,5 @@
+const publicAsset = (filename: string) => `${import.meta.env.BASE_URL}${filename}`;
+
 export const invitation = {
   openingText: '﷽',
   eventType: 'Barat & Walima',
@@ -29,10 +31,10 @@ export const invitation = {
   rsvpBy: 'at your earliest convenience',
   rsvpMessage: 'Hello! I’m replying to Amara & Elias’s wedding invitation. My name is ___. We will be ___ guest(s).',
   gallery: [
-    { title: 'A garden in bloom', kind: 'flowers', image: '/moment-flowers.png' },
-    { title: 'A little forever', kind: 'silhouette', image: '/moment-couple.png' },
-    { title: 'Softly gathered', kind: 'table', image: '/moment-table.png' },
-    { title: 'A promise to keep', kind: 'garden', image: '/moment-rings.png' },
+    { title: 'A garden in bloom', kind: 'flowers', image: publicAsset('moment-flowers.png') },
+    { title: 'A little forever', kind: 'silhouette', image: publicAsset('moment-couple.png') },
+    { title: 'Softly gathered', kind: 'table', image: publicAsset('moment-table.png') },
+    { title: 'A promise to keep', kind: 'garden', image: publicAsset('moment-rings.png') },
   ],
   musicUrl: '', // Replace with a locally hosted or licensed instrumental audio URL.
   language: 'en',
